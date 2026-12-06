@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zero-Dep SQL Agent — Air-Gapped Cloud SQL Evidence &amp; Testgen Showcase</title>
+  <style>
+:root {
+  --bg: #070b14;
+  --panel: #0f172a;
+  --panel-2: #111b33;
+  --border: #233152;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(circle at top center, #131f3b 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  line-height: 1.6;
+  padding-bottom: 72px;
+}
+.top-nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(7, 11, 20, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  max-width: 1220px; margin: 0 auto; padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.nav-brand { font-weight: 800; font-size: 14px; color: #f8fafc; letter-spacing: -0.01em; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.nav-link {
+  text-decoration: none; font-size: 12.5px; font-weight: 600; color: #cbd5e1;
+  padding: 6px 11px; border-radius: 8px; border: 1px solid transparent; transition: all 0.15s;
+}
+.nav-link:hover { background: #1e293b; color: #fff; border-color: #334155; }
+.nav-link.active { background: rgba(56,189,248,0.16); color: #38bdf8; border-color: rgba(56,189,248,0.4); }
+.nav-link.x-link { color: #93c5fd; border-color: rgba(147,197,253,0.25); }
+.container { max-width: 1180px; margin: 0 auto; padding: 34px 20px 0; display: flex; flex-direction: column; gap: 36px; }
+.hero {
+  background: linear-gradient(135deg, rgba(17,27,51,0.94), rgba(15,23,42,0.92));
+  border: 1px solid var(--border); border-radius: 22px; padding: 32px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+.badge {
+  display: inline-block; padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; color: #f8fafc; letter-spacing: -0.025em; line-height: 1.18; }
+.hero p.lead { margin-top: 12px; font-size: 16px; color: #cbd5e1; max-width: 920px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.btn {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+  background: #1e293b; color: #f8fafc; border: 1px solid #334155; transition: transform 0.12s, background 0.15s;
+}
+.btn:hover { background: #334155; transform: translateY(-1px); }
+.btn.primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: #60a5fa; }
+.btn.emerald { background: linear-gradient(135deg, #059669, #0d9488); border-color: #34d399; }
+.privacy-note {
+  margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 13px; color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+}
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.metric-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+}
+.metric-card .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+.metric-card .v { font-size: 24px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+.metric-card .s { font-size: 12.5px; color: var(--green); margin-top: 2px; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.sec-head h2 { font-size: 23px; font-weight: 800; color: #f8fafc; }
+.sec-head p { font-size: 13.5px; color: var(--muted); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px; }
+.shot-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column; cursor: zoom-in; transition: border-color 0.15s, transform 0.15s;
+}
+.shot-card:hover { border-color: #60a5fa; transform: translateY(-2px); }
+.shot-card img { width: 100%; display: block; background: #050810; border-bottom: 1px solid var(--border); }
+.shot-body { padding: 16px 18px; }
+.shot-body h3 { font-size: 16px; font-weight: 700; color: #f8fafc; }
+.shot-body p { font-size: 13.5px; color: #cbd5e1; margin-top: 6px; }
+.flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.flow-step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+}
+.flow-step .step-num { font-size: 11.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+.flow-step h3 { font-size: 15.5px; font-weight: 700; color: #f8fafc; margin: 6px 0; }
+.flow-step p { font-size: 13px; color: #cbd5e1; }
+.deep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.deep-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.deep-card h3 { font-size: 15.5px; font-weight: 700; color: #93c5fd; margin-bottom: 8px; }
+.deep-card p, .deep-card li { font-size: 13.5px; color: #cbd5e1; }
+.deep-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 100; background: rgba(2,6,14,0.92);
+  align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 12px; border: 1px solid #334155; box-shadow: 0 25px 80px rgba(0,0,0,0.85); }
+.page-footer {
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted);
+}
+@media (max-width: 640px) { .gallery { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <nav class="top-nav"><div class="nav-inner"><span class="nav-brand">Raja (@A-Raja)</span><div class="nav-links"><a class="nav-link" href="https://a-raja.github.io/pg-admin-suite/">PG Admin &amp; Tenant Suite</a><a class="nav-link" href="https://a-raja.github.io/quant-catalyst/">Quant Catalyst</a><a class="nav-link" href="https://a-raja.github.io/cineflow-ai-studio/">CineFlow 1080p AI Film</a><a class="nav-link" href="https://a-raja.github.io/ml-master-map/">ML/DE/AWS 5 Portals</a><a class="nav-link" href="https://a-raja.github.io/pulse-realtime-chat/">Pulse Live Chat</a><a class="nav-link active" href="https://a-raja.github.io/zero-dep-sql-agent/">Zero-Dep SQL Agent</a><a class="nav-link x-link" href="https://x.com/RajaForge/status/2129643084875276293" target="_blank" rel="noopener">𝕏 Pinned Film (@RajaForge)</a></div></div></nav>
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Enterprise Automation • 100% Python Standard Library (Zero pip)</span>
+      <h1>Zero-Dep SQL Agent — Cloud SQL Evidence &amp; Grok 4.3 Test Synthesis</h1>
+      <p class="lead">Engineered for locked corporate VDIs where pip installs, Selenium drivers, and third-party Excel libraries are strictly blocked. Synthesizes edge-case SQL test suites using Grok 4.3, drives cloud SQL consoles over a pure-stdlib RFC-6455 WebSocket Chrome DevTools Protocol client, captures native Win32 GDI32 screenshot evidence, and compiles formatted `.xlsx` audit workbooks from raw XML.</p>
+      <div class="cta-row"><a class="btn primary" href="https://a-raja.github.io/pg-admin-suite/">Inspect Next: PG Admin Suite -&gt;</a><a class="btn emerald" href="https://github.com/A-Raja/zero-dep-sql-agent">Open Testgen SDK &amp; CI</a><a class="btn " href="https://a-raja.github.io/cineflow-ai-studio/">Watch CineFlow 1080p AI Film</a></div>
+      <div class="privacy-note"><strong>Enterprise Compliance Note:</strong> Internal VDI Chrome DevTools glue, Win32 GDI32 capture hooks, and proprietary spreadsheet builders remain private. Captured evidence previews below and <code>grok_sql_testgen.py</code> run on 100% pure Python stdlib.</div>
+    </section>
+
+    <section class="metrics-grid"><div class="metric-card"><div class="k">Dependencies</div><div class="v">0 pip Packages</div><div class="s">Pure Python stdlib (urllib, socket, ctypes, zipfile)</div></div><div class="metric-card"><div class="k">Browser Driver</div><div class="v">Raw RFC-6455 CDP</div><div class="s">Zero Selenium or Playwright required in VDI</div></div><div class="metric-card"><div class="k">Audit Capture</div><div class="v">Win32 GDI32 BitBlt</div><div class="s">Full-frame timestamped query screenshots</div></div><div class="metric-card"><div class="k">Reporting</div><div class="v">Stdlib OOXML .xlsx</div><div class="s">Auto-embedded evidence audit workbooks</div></div></section>
+
+    
+
+    <section>
+      <div class="sec-head">
+        <div><h2>Multi-Page Visual Walkthrough (Click Any Screen to Zoom)</h2><p>End-to-end visual tour of the production user experience &amp; system states</p></div>
+      </div>
+      <div class="gallery"><article class="shot-card"><img src="docs/screenshots/ATHENA_APP_UI_Preview.png" alt="1. Live Desktop SQL Runner &amp; Athena Console UI Preview" loading="lazy"/><div class="shot-body"><h3>1. Live Desktop SQL Runner &amp; Athena Console UI Preview</h3><p>Native application launcher framing the cloud SQL execution session, CSV test queue controls, and automated run progress.</p></div></article><article class="shot-card"><img src="docs/screenshots/TC001_Validate_Total_Completed_Orders.png" alt="2. Live Captured Cloud SQL Query Validation Evidence (TC001)" loading="lazy"/><div class="shot-body"><h3>2. Live Captured Cloud SQL Query Validation Evidence (TC001)</h3><p>Actual Win32 GDI32 capture showing executed query results inside the cloud SQL console for immutable enterprise QA sign-off.</p></div></article><article class="shot-card"><img src="docs/screenshots/03_grok_sql_testgen_suite.png" alt="3. Grok 4.3 DDL-to-Edge-Case CSV Test Synthesis" loading="lazy"/><div class="shot-body"><h3>3. Grok 4.3 DDL-to-Edge-Case CSV Test Synthesis</h3><p>Takes raw SQL schema definitions and generates structured CSV suites covering NULL traps, referential orphans, duplicate keys & window boundaries.</p></div></article><article class="shot-card"><img src="docs/screenshots/04_stdlib_xlsx_audit_report.png" alt="4. Pure-Stdlib OOXML `.xlsx` Audit Workbook Summary" loading="lazy"/><div class="shot-body"><h3>4. Pure-Stdlib OOXML `.xlsx` Audit Workbook Summary</h3><p>Compiles test assertions paired with linked PNG screenshot evidence into corporate-ready Excel workbooks without openpyxl or pandas.</p></div></article></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div><h2>How It Works &mdash; End-to-End Architecture</h2><p>Data flow, concurrency guarantees, and production AI/automation subsystems</p></div>
+      </div>
+      <div class="flow-grid"><div class="flow-step"><div class="step-num">Step 1 • Synthesize</div><h3>Grok 4.3 SQL Testgen</h3><p>Parses DDL schemas via stdlib <code>urllib.request</code> to emit structured CSV validation queries.</p></div><div class="flow-step"><div class="step-num">Step 2 • Automate</div><h3>Raw WebSocket CDP</h3><p>Performs manual SHA-1 WebSocket handshake and drives browser tabs without external driver binaries.</p></div><div class="flow-step"><div class="step-num">Step 3 • Capture</div><h3>Native Win32 GDI32</h3><p>Captures pixel-exact console results via <code>ctypes</code> wrappers after query completion.</p></div><div class="flow-step"><div class="step-num">Step 4 • Package</div><h3>Pure XML .xlsx Report</h3><p>Zips compliant SpreadsheetML sheets with embedded PASS/FAIL statuses & audit PNG paths.</p></div></div>
+    </section>
+
+    <section class="deep-grid"><div class="deep-card"><h3>Why Zero-Dependency Engineering Matters</h3><ul><li>Strict financial and healthcare environments block external package managers and browser drivers; building directly on OS & RFC specs removes deployment blockers entirely.</li></ul></div><div class="deep-card"><h3>Verification &amp; Test Coverage</h3><ul><li>Open-source <code>grok_sql_testgen.py</code> validates JSON-to-CSV escaping and schema coverage cleanly in GitHub Actions CI.</li></ul></div></section>
+
+    <footer class="page-footer">
+      <span>Built by Raja Sekhar Avatala &bull; <a style="color:#38bdf8;" href="https://github.com/A-Raja">Portfolio Hub</a> &bull; <a style="color:#38bdf8;" href="https://x.com/RajaForge">@RajaForge</a></span>
+      <span>Visual Showcase Portal &mdash; Proprietary Core Source Code Protected</span>
+    </footer>
+  </main>
+  
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="Expanded Screenshot"/>
+</div>
+<script>
+document.querySelectorAll('.shot-card img').forEach(img => {
+  img.addEventListener('click', () => {
+    document.getElementById('lightbox-img').src = img.src;
+    document.getElementById('lightbox').classList.add('open');
+  });
+});
+</script>
+
+</body>
+</html>
