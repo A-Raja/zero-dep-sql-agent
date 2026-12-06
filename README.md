@@ -1,6 +1,6 @@
-# Grok SQL Evidence Agent — Zero-Dependency Automation Showcase & Testgen SDK
+# Zero-Dep SQL Agent — Cloud SQL Evidence Showcase & Testgen SDK
 
-[![CI](https://github.com/A-Raja/grok-sql-evidence-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/A-Raja/grok-sql-evidence-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/A-Raja/zero-dep-sql-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/A-Raja/zero-dep-sql-agent/actions/workflows/ci.yml)
 
 > **Notice:** Core corporate VDI browser-control, raw WebSocket CDP transport, native Win32 GDI32 screenshot capture, and pure-stdlib OOXML `.xlsx` reporting modules are maintained in a **private repository**. This public showcase presents live evidence screenshots, system architecture, and the open-source **Zero-Dependency `grok-4.3` SQL Test-Case Generator**.
 
